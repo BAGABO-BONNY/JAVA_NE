@@ -1,0 +1,14 @@
+# Utility Billing System — local overrides (copy to application-local.properties)
+# This file is NOT loaded automatically — rename or copy values into application-local.properties
+
+spring.datasource.url=jdbc:postgresql://127.0.0.1:5433/javat
+spring.datasource.username=postgres
+spring.datasource.password=your_postgres_password
+
+app.jwt.secret=your-base64-encoded-secret-min-32-bytes
+
+spring.mail.username=your-email@gmail.com
+spring.mail.password=your-gmail-app-password
+app.mail.from=noreply@yourdomain.com
+app.mail.from-name=Utility Billing System
+app.mail.base-url=http://localhost:8080

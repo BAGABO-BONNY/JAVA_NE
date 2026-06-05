@@ -1,0 +1,36 @@
+-- V14 — Utility bills
+CREATE TABLE IF NOT EXISTS bills (
+    id                  BIGSERIAL       NOT NULL,
+    customer_id         BIGINT          NOT NULL REFERENCES customers(id),
+    meter_id            BIGINT          NOT NULL REFERENCES meters(id),
+    meter_reading_id    BIGINT          NOT NULL REFERENCES meter_readings(id),
+    tariff_id           BIGINT          NOT NULL REFERENCES tariffs(id),
+    billing_month       INT             NOT NULL,
+    billing_year        INT             NOT NULL,
+    consumption         NUMERIC(12, 2)  NOT NULL,
+    consumption_charge  NUMERIC(12, 2)  NOT NULL,
+    fixed_charge        NUMERIC(12, 2)  NOT NULL DEFAULT 0,
+    tax_amount          NUMERIC(12, 2)  NOT NULL DEFAULT 0,
+    penalty_amount      NUMERIC(12, 2)  NOT NULL DEFAULT 0,
+    total_amount        NUMERIC(12, 2)  NOT NULL,
+    amount_paid         NUMERIC(12, 2)  NOT NULL DEFAULT 0,
+    outstanding_balance NUMERIC(12, 2)  NOT NULL,
+    bill_status         VARCHAR(20)     NOT NULL DEFAULT 'DRAFT',
+    due_date            DATE            NOT NULL,
+    approved_by         BIGINT          REFERENCES users(id),
+    approved_at         TIMESTAMPTZ,
+    created_at          TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+    created_by          VARCHAR(100),
+    updated_by          VARCHAR(100),
+    deleted             BOOLEAN         NOT NULL DEFAULT FALSE,
+    deleted_at          TIMESTAMPTZ,
+    deleted_by          VARCHAR(100),
+    status              VARCHAR(20)     NOT NULL DEFAULT 'ACTIVE',
+    CONSTRAINT pk_bills PRIMARY KEY (id),
+    CONSTRAINT uq_bills_meter_period UNIQUE (meter_id, billing_month, billing_year),
+    CONSTRAINT chk_bills_status CHECK (bill_status IN ('DRAFT', 'ISSUED', 'APPROVED', 'PAID', 'OVERDUE', 'CANCELLED')),
+    CONSTRAINT chk_bills_entity_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_bills_customer_id ON bills(customer_id);

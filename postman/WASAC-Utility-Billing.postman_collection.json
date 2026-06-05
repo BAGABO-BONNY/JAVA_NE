@@ -1,0 +1,416 @@
+{
+  "info": {
+    "name": "Utility Billing System API",
+    "description": "# Utility Billing System — WASAC/REG\n\nPostpaid water & electricity billing API.\n\n## Seeded users (password: `Admin@1234`)\n| Email | Role |\n|-------|------|\n| admin@javat.com | ADMIN |\n| operator@wasac.rw | OPERATOR |\n| finance@wasac.rw | FINANCE |\n| customer@wasac.rw | CUSTOMER |\n\n## Recommended test order\n1. **Authentication** — login all roles (tokens auto-save)\n2. **Meter Readings** — operator captures reading\n3. **Billing** — finance generates bill (trigger + email)\n4. **Payments** — partial then full payment\n5. **Notifications** — customer views messages\n\n## Swagger UI\nhttp://localhost:8080/swagger-ui.html",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "description": "API base URL — change if using another port" },
+    { "key": "adminToken", "value": "" },
+    { "key": "operatorToken", "value": "" },
+    { "key": "financeToken", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "userId", "value": "1" },
+    { "key": "customerId", "value": "1" },
+    { "key": "meterId", "value": "1" },
+    { "key": "readingId", "value": "1" },
+    { "key": "billId", "value": "1" },
+    { "key": "notificationId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication (Task 1)",
+      "description": "Public endpoints — register as CUSTOMER, login, password reset.",
+      "item": [
+        {
+          "name": "Register (CUSTOMER)",
+          "request": {
+            "description": "Self-registration always creates CUSTOMER role + linked customer record. Requires nationalId, address, phone.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Marie\",\n  \"lastName\": \"Uwineza\",\n  \"username\": \"muwineza\",\n  \"email\": \"marie@email.com\",\n  \"password\": \"Secret@123\",\n  \"countryCode\": \"+250\",\n  \"phoneNumber\": \"788123456\",\n  \"nationalId\": \"1199880099999999\",\n  \"address\": \"KN 3 Rd, Kigali\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "var json = pm.response.json();",
+                "if (json.data && json.data.accessToken) {",
+                "  pm.collectionVariables.set('adminToken', json.data.accessToken);",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "description": "Seeded ADMIN — full system control.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@javat.com\",\n  \"password\": \"Admin@1234\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login Operator",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["var j=pm.response.json(); if(j.data&&j.data.accessToken) pm.collectionVariables.set('operatorToken',j.data.accessToken);"] }
+          }],
+          "request": {
+            "description": "Seeded OPERATOR — capture meter readings.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"operator@wasac.rw\",\n  \"password\": \"Admin@1234\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login Finance",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["var j=pm.response.json(); if(j.data&&j.data.accessToken) pm.collectionVariables.set('financeToken',j.data.accessToken);"] }
+          }],
+          "request": {
+            "description": "Seeded FINANCE — generate bills, record payments.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"finance@wasac.rw\",\n  \"password\": \"Admin@1234\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login Customer",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["var j=pm.response.json(); if(j.data&&j.data.accessToken) pm.collectionVariables.set('customerToken',j.data.accessToken);"] }
+          }],
+          "request": {
+            "description": "Seeded CUSTOMER — view own bills, meters, notifications.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@wasac.rw\",\n  \"password\": \"Admin@1234\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Admin — Users (Task 1)",
+      "description": "ADMIN only — list users, promote to OPERATOR/FINANCE, activate/deactivate.",
+      "item": [
+        {
+          "name": "List All Users",
+          "request": {
+            "description": "Paginated user list. Filter by role=CUSTOMER to find staff promotion candidates.",
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/users?page=0&size=20&role=CUSTOMER", "host": ["{{baseUrl}}"], "path": ["api","v1","users"], "query": [{"key":"page","value":"0"},{"key":"size","value":"20"},{"key":"role","value":"CUSTOMER"}] }
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Promote to OPERATOR",
+          "request": {
+            "description": "Promote registered CUSTOMER to OPERATOR (meter reading access).",
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"OPERATOR\"\n}" },
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/promote"
+          }
+        },
+        {
+          "name": "Promote to FINANCE",
+          "request": {
+            "description": "Promote registered CUSTOMER to FINANCE (billing & payments).",
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"FINANCE\"\n}" },
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/promote"
+          }
+        },
+        {
+          "name": "Set User INACTIVE",
+          "request": {
+            "description": "Blocks login for inactive users.",
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"INACTIVE\"\n}" },
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/status"
+          }
+        },
+        {
+          "name": "Deactivate User",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/users/{{userId}}/deactivate" }
+        },
+        {
+          "name": "Activate User",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/users/{{userId}}/activate" }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin — Customers (Task 2)",
+      "description": "ADMIN only — customer CRUD. Inactive customers cannot receive bills.",
+      "item": [
+        {
+          "name": "List All Customers",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/customers" }
+        },
+        {
+          "name": "List Registered Customers",
+          "request": {
+            "description": "Customers with portal login accounts.",
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/customers/registered"
+          }
+        },
+        {
+          "name": "Create Customer",
+          "event": [{ "listen": "test", "script": { "exec": ["var j=pm.response.json(); if(j.data&&j.data.id) pm.collectionVariables.set('customerId',j.data.id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Paul\",\n  \"lastName\": \"Habimana\",\n  \"nationalId\": \"1199880088888888\",\n  \"email\": \"paul@email.com\",\n  \"countryCode\": \"+250\",\n  \"phoneNumber\": \"788111222\",\n  \"address\": \"Remera, Kigali\"\n}" },
+            "url": "{{baseUrl}}/api/v1/customers"
+          }
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/customers/{{customerId}}" }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"countryCode\": \"+250\",\n  \"phoneNumber\": \"788999888\",\n  \"address\": \"Updated address, Kigali\"\n}" },
+            "url": "{{baseUrl}}/api/v1/customers/{{customerId}}"
+          }
+        },
+        {
+          "name": "Deactivate Customer",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/customers/{{customerId}}/deactivate" }
+        },
+        {
+          "name": "Activate Customer",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/customers/{{customerId}}/activate" }
+        }
+      ]
+    },
+    {
+      "name": "4. Meters (Task 2)",
+      "description": "Install and manage water/electricity meters. Inactive meters cannot be read or billed.",
+      "item": [
+        {
+          "name": "Create Meter",
+          "event": [{ "listen": "test", "script": { "exec": ["var j=pm.response.json(); if(j.data&&j.data.id) pm.collectionVariables.set('meterId',j.data.id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"customerId\": {{customerId}},\n  \"meterNumber\": \"WTR-002-KGL\",\n  \"meterType\": \"WATER\",\n  \"installationDate\": \"2025-06-01\"\n}" },
+            "url": "{{baseUrl}}/api/v1/meters"
+          }
+        },
+        {
+          "name": "List All Meters",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/meters" }
+        },
+        {
+          "name": "Get Meter by ID",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/meters/{{meterId}}" }
+        },
+        {
+          "name": "Meters by Customer",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/meters/customer/{{customerId}}" }
+        },
+        {
+          "name": "My Meters (Customer)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/meters/me" }
+        },
+        {
+          "name": "Deactivate Meter (Admin)",
+          "request": {
+            "description": "ADMIN only — inactive meters reject new readings.",
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/meters/{{meterId}}/deactivate"
+          }
+        },
+        {
+          "name": "Activate Meter (Admin)",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/meters/{{meterId}}/activate" }
+        }
+      ]
+    },
+    {
+      "name": "5. Meter Readings (Task 3)",
+      "description": "Operator captures readings. Rules: current > previous, one per meter/month, active meter only.",
+      "item": [
+        {
+          "name": "Capture Reading",
+          "event": [{ "listen": "test", "script": { "exec": ["var j=pm.response.json(); if(j.data&&j.data.id) pm.collectionVariables.set('readingId',j.data.id);"] } }],
+          "request": {
+            "description": "Use meter's lastReadingValue as previousReading. Update currentReading to be higher.",
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{operatorToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"meterId\": {{meterId}},\n  \"previousReading\": 120,\n  \"currentReading\": 145,\n  \"readingDate\": \"2026-05-01\"\n}" },
+            "url": "{{baseUrl}}/api/v1/meter-readings"
+          }
+        },
+        {
+          "name": "List Readings",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{operatorToken}}" }], "url": "{{baseUrl}}/api/v1/meter-readings" }
+        },
+        {
+          "name": "Get Reading by ID",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{operatorToken}}" }], "url": "{{baseUrl}}/api/v1/meter-readings/{{readingId}}" }
+        }
+      ]
+    },
+    {
+      "name": "6. Tariffs (Task 4)",
+      "description": "ADMIN creates versioned tariffs — flat or tiered, with VAT, penalties, fixed charges.",
+      "item": [
+        {
+          "name": "Create Flat Tariff",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Water Flat v2\",\n  \"utilityType\": \"WATER\",\n  \"tariffType\": \"FLAT\",\n  \"ratePerUnit\": 400,\n  \"fixedCharge\": 600,\n  \"vatRate\": 18,\n  \"penaltyRate\": 5,\n  \"effectiveFrom\": \"2026-07-01\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tariffs"
+          }
+        },
+        {
+          "name": "Create Tiered Tariff",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Electricity Tiered v2\",\n  \"utilityType\": \"ELECTRICITY\",\n  \"tariffType\": \"TIERED\",\n  \"tier1Limit\": 100,\n  \"tier1Rate\": 130,\n  \"tier2Rate\": 190,\n  \"fixedCharge\": 1000,\n  \"vatRate\": 18,\n  \"penaltyRate\": 5,\n  \"effectiveFrom\": \"2026-07-01\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tariffs"
+          }
+        },
+        {
+          "name": "List All Tariffs",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/tariffs" }
+        },
+        {
+          "name": "Tariffs by Utility (WATER)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/tariffs/utility/WATER" }
+        },
+        {
+          "name": "Get Tariff by ID",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/tariffs/1" }
+        }
+      ]
+    },
+    {
+      "name": "7. Billing (Task 4/5)",
+      "description": "Finance generates bills from readings. DB trigger inserts notification + sends email (Task 6).",
+      "item": [
+        {
+          "name": "Generate Bill",
+          "event": [{ "listen": "test", "script": { "exec": ["var j=pm.response.json(); if(j.data&&j.data.id) pm.collectionVariables.set('billId',j.data.id);"] } }],
+          "request": {
+            "description": "Uses active tariff for meter type. Triggers BILL_GENERATED notification + email.",
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{financeToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"meterReadingId\": {{readingId}},\n  \"applyPenalty\": false\n}" },
+            "url": "{{baseUrl}}/api/v1/bills/generate"
+          }
+        },
+        {
+          "name": "Approve Bill",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{financeToken}}" }], "url": "{{baseUrl}}/api/v1/bills/{{billId}}/approve" }
+        },
+        {
+          "name": "List All Bills",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{financeToken}}" }], "url": "{{baseUrl}}/api/v1/bills" }
+        },
+        {
+          "name": "Get Bill by ID",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{financeToken}}" }], "url": "{{baseUrl}}/api/v1/bills/{{billId}}" }
+        },
+        {
+          "name": "My Bills (Customer)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/api/v1/bills/me" }
+        }
+      ]
+    },
+    {
+      "name": "8. Payments (Task 5)",
+      "description": "Partial and full payments. Outstanding balance auto-updates; bill → PAID when zero.",
+      "item": [
+        {
+          "name": "Record Partial Payment",
+          "request": {
+            "description": "Amount must be ≤ outstanding balance. Cannot overpay.",
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{financeToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"billId\": {{billId}},\n  \"amount\": 5000,\n  \"paymentMethod\": \"MOBILE_MONEY\",\n  \"paymentDate\": \"2026-05-10\",\n  \"referenceNumber\": \"MM-PARTIAL-001\"\n}" },
+            "url": "{{baseUrl}}/api/v1/payments"
+          }
+        },
+        {
+          "name": "Record Full Payment",
+          "request": {
+            "description": "Pay remaining outstanding balance. Triggers PAYMENT_RECEIVED notification + email.",
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{financeToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"billId\": {{billId}},\n  \"amount\": 15000,\n  \"paymentMethod\": \"CASH\",\n  \"paymentDate\": \"2026-05-15\",\n  \"referenceNumber\": \"CASH-FULL-001\"\n}" },
+            "url": "{{baseUrl}}/api/v1/payments"
+          }
+        },
+        {
+          "name": "List All Payments",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{financeToken}}" }], "url": "{{baseUrl}}/api/v1/payments" }
+        },
+        {
+          "name": "Payments by Bill",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{financeToken}}" }], "url": "{{baseUrl}}/api/v1/payments/bill/{{billId}}" }
+        }
+      ]
+    },
+    {
+      "name": "9. Notifications (Task 6)",
+      "description": "In-app messages from DB triggers. Same content also sent via email to customer.",
+      "item": [
+        {
+          "name": "My Notifications (Customer)",
+          "event": [{ "listen": "test", "script": { "exec": ["var j=pm.response.json(); if(j.data&&j.data.length>0) pm.collectionVariables.set('notificationId',j.data[0].id);"] } }],
+          "request": {
+            "description": "Message format: Dear <Name>, Your <Month/Year> utility bill of <Amount> FRW has been successfully processed.",
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/notifications/me"
+          }
+        },
+        {
+          "name": "All Notifications (Admin/Finance)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/notifications" }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read"
+          }
+        }
+      ]
+    }
+  ]
+}
