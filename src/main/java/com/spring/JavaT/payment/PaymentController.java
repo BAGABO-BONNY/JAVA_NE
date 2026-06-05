@@ -22,7 +22,7 @@ import java.util.List;
 @RequestMapping("/api/v1/payments")
 @RequiredArgsConstructor
 @Tag(name = "Payments", description = """
-        Task 5: Record customer payments against a bill reference. Supports partial and full payments.
+        Record customer payments against a bill. Supports partial and full payments.
         Outstanding balance updates automatically; bill status becomes PAID when balance reaches zero.""")
 @SecurityRequirement(name = "bearerAuth")
 public class PaymentController {
@@ -31,7 +31,7 @@ public class PaymentController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN','FINANCE')")
-    @Operation(summary = "Record payment — ADMIN/FINANCE (Task 5)",
+    @Operation(summary = "Record payment — ADMIN/FINANCE",
             description = """
                     Required: billId (bill reference), amount, paymentMethod, paymentDate.
                     Supports partial payments until outstanding balance is zero, then bill → PAID.""")

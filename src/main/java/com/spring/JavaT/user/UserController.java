@@ -52,7 +52,7 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
-@Tag(name = "User Management", description = "Task 1: JWT users with full names, email, phone, password, status (ACTIVE/INACTIVE). Admin manages roles and accounts.")
+@Tag(name = "User Management", description = "User profiles, roles, and account status")
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
@@ -211,7 +211,7 @@ public class UserController {
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Set user status ACTIVE or INACTIVE — ADMIN only",
-            description = "INACTIVE users cannot log in. Required user attribute per Task 1.")
+            description = "INACTIVE users cannot log in.")
     public ResponseEntity<ApiResponse<UserDto>> updateStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateUserStatusRequest body,

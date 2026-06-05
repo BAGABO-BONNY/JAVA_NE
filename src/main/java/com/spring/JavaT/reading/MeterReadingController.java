@@ -21,9 +21,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/meter-readings")
 @RequiredArgsConstructor
-@Tag(name = "Meter Readings", description = """
-        Task 3: Operator captures readings. Rules: active meter, current > previous,
-        one reading per meter/month/year, previous must match meter last value.""")
+@Tag(name = "Meter Readings", description = "Capture and view meter readings")
 @SecurityRequirement(name = "bearerAuth")
 public class MeterReadingController {
 
@@ -31,7 +29,7 @@ public class MeterReadingController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
-    @Operation(summary = "Capture meter reading — ADMIN/OPERATOR (Task 3)",
+    @Operation(summary = "Capture meter reading — ADMIN/OPERATOR",
             description = """
                     Required: meterId, previousReading, currentReading, readingDate.
                     Rules: current > previous; one reading per meter/month/year; meter must be ACTIVE;

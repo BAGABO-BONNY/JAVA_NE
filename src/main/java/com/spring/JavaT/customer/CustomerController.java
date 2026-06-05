@@ -23,7 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/customers")
 @RequiredArgsConstructor
-@Tag(name = "Customer Management", description = "Task 2: Customers with national ID, email, phone, address, status. Duplicate registration prevented. Inactive customers cannot receive bills.")
+@Tag(name = "Customer Management", description = "Customer CRUD — national ID, phone, address, status")
 @SecurityRequirement(name = "bearerAuth")
 public class CustomerController {
 

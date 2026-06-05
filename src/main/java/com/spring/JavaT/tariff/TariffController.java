@@ -22,8 +22,8 @@ import java.util.List;
 @RequestMapping("/api/v1/tariffs")
 @RequiredArgsConstructor
 @Tag(name = "Tariff Configuration", description = """
-        Task 4: ADMIN configures flat/tiered consumption tariffs, fixed charges, VAT, and penalties.
-        Tariffs are versioned; new versions apply only to future billing cycles (by effectiveFrom date).""")
+        Configure flat/tiered tariffs, fixed charges, VAT, and penalties.
+        Tariffs are versioned; new versions apply from their effectiveFrom date.""")
 @SecurityRequirement(name = "bearerAuth")
 public class TariffController {
 
@@ -31,7 +31,7 @@ public class TariffController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Create new tariff version — ADMIN (Task 4)",
+    @Operation(summary = "Create new tariff version — ADMIN",
             description = """
                     Creates version N+1 for the utility type. Previous version effectiveTo is set to
                     effectiveFrom - 1 day. Bills use the tariff active on the meter reading date.""")

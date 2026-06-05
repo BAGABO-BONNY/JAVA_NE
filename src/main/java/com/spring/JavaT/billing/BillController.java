@@ -23,9 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/bills")
 @RequiredArgsConstructor
-@Tag(name = "Billing", description = """
-        Task 4/5: Generate bills from meter readings (tariff applied automatically).
-        On insert, PostgreSQL trigger creates notification + email is dispatched.""")
+@Tag(name = "Billing", description = "Generate and manage bills from meter readings")
 @SecurityRequirement(name = "bearerAuth")
 public class BillController {
 

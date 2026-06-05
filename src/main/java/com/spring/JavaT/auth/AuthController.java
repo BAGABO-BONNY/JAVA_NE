@@ -31,8 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
-@Tag(name = "Authentication", description = """
-        Task 1: Register (CUSTOMER, PENDING until email verified), login, verify-email, resend-verification.""")
+@Tag(name = "Authentication", description = "Register, login, password reset, email verification")
 public class AuthController {
 
     private final AuthService authService;

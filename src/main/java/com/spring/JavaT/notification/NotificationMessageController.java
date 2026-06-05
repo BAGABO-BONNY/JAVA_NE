@@ -18,9 +18,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
-@Tag(name = "Notifications", description = """
-        Task 6: Database triggers insert notifications on bill generation and full payment.
-        Messages are also sent to the customer email via SMTP. View in-app via these endpoints.""")
+@Tag(name = "Notifications", description = "In-app bill and payment notifications")
 @SecurityRequirement(name = "bearerAuth")
 public class NotificationMessageController {
 

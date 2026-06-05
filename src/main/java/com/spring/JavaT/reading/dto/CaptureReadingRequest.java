@@ -16,7 +16,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @ValidMeterReading(groups = ValidationGroups.OnCreate.class)
-@Schema(description = "Capture meter reading — Task 3 (operator only)")
+@Schema(description = "Capture meter reading (operator only)")
 public class CaptureReadingRequest {
 
     @Schema(description = "Meter ID", example = "1")

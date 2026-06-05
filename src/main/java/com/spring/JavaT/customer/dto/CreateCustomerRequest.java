@@ -15,7 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @ValidPhoneFields(groups = ValidationGroups.OnCreate.class)
-@Schema(description = "Create customer request — Task 2")
+@Schema(description = "Create customer request")
 public class CreateCustomerRequest {
 
     @NotBlank(groups = ValidationGroups.OnCreate.class)

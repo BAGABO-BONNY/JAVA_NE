@@ -18,7 +18,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @ValidTariffRequest(groups = ValidationGroups.OnCreate.class)
-@Schema(description = "Create tariff version — Task 4 (ADMIN only)")
+@Schema(description = "Create tariff version (ADMIN only)")
 public class CreateTariffRequest {
 
     @NotBlank(groups = ValidationGroups.OnCreate.class)

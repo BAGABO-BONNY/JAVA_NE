@@ -15,7 +15,7 @@ import java.time.LocalDate;
 
 @Getter
 @Setter
-@Schema(description = "Record customer payment — Task 5")
+@Schema(description = "Record customer payment")
 public class RecordPaymentRequest {
 
     @Schema(description = "Bill reference (bill ID)", example = "1")

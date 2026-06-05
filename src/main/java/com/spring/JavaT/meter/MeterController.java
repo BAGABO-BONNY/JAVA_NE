@@ -23,7 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/meters")
 @RequiredArgsConstructor
-@Tag(name = "Meter Management", description = "Task 2: Meters (unique number, Water/Electricity, installation date, ACTIVE/INACTIVE). One customer may have many meters.")
+@Tag(name = "Meter Management", description = "Meter installation and lifecycle. One customer may have many meters.")
 @SecurityRequirement(name = "bearerAuth")
 public class MeterController {
 
